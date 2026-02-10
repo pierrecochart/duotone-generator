@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duotone Pro: Professional Image Transformer | Pierre Cochart</title>
+    <meta name="description" content="Create stunning duotone effects with a real-time side-by-side comparison. Perfect for social media, web design, and high-impact branding.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --secondary: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); padding: 2rem 1rem; }
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 3rem; }
+        h1 {
+            font-size: 2.5rem; font-weight: 800;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        #drop-zone {
+            background: var(--card); border: 2px dashed var(--border);
+            border-radius: 1.5rem; padding: 5rem 2rem; text-align: center; cursor: pointer;
+            transition: 0.3s;
+        }
+        #drop-zone.hidden { display: none; }
+        #drop-zone:hover { border-color: var(--primary); background: #f1f5f9; }
+
+        #workspace { display: none; grid-template-columns: 1fr 350px; gap: 2.5rem; animation: fadeIn 0.5s ease; }
+
+        /* Comparison Slider UI */
+        .comparison-slider {
+            position: relative;
+            width: 100%;
+            height: fit-content;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            background: #000;
+            cursor: ew-resize;
+        }
+
+        #original-preview {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+            object-fit: contain;
+        }
+
+        #output-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            /* This is the magic for the split preview */
+            clip-path: inset(0 0 0 50%); 
+        }
+
+        .slider-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .slider-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            z-index: 11;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        /* Controls */
+        .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+        .control-box {
+            background: var(--card); padding: 1.25rem; border-radius: 1rem;
+            border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        label { display: block; font-weight: 600; margin-bottom: 0.8rem; font-size: 0.85rem; color: var(--secondary); }
+        .color-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+        input[type="color"] { width: 100%; height: 45px; border: none; border-radius: 0.5rem; cursor: pointer; background: none; }
+
+        .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+        .preset-btn { height: 35px; border-radius: 0.4rem; border: 2px solid white; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .preset-btn:hover { transform: scale(1.1); }
+
+        .download-btn {
+            width: 100%; padding: 1rem; background: var(--primary); color: white;
+            border: none; border-radius: 0.75rem; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .download-btn:hover { background: #4f46e5; transform: translateY(-2px); }
+
+        .footer-cta { margin-top: 5rem; text-align: center; border-top: 1px solid var(--border); padding-top: 3rem; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Duotone Pro</h1>
+            <p class="subtitle">Compare original vs. duotone in real-time.</p>
+        </header>
+
+        <div id="drop-zone">
+            <p style="font-size: 1.2rem; font-weight: 600;">Upload an image</p>
+            <input type="file" id="file-input" hidden accept="image/*">
+        </div>
+
+        <div id="workspace">
+            <div class="image-area">
+                <div class="comparison-slider" id="slider-container">
+                    <img id="original-preview" src="">
+                    <canvas id="output-canvas"></canvas>
+                    <div class="slider-line" id="slider-line"></div>
+                    <div class="slider-handle" id="slider-handle">VS</div>
+                </div>
+                <p style="text-align: center; font-size: 0.8rem; color: var(--secondary); margin-top: 1rem;">
+                    Drag across the image to compare
+                </p>
+            </div>
+
+            <div class="sidebar">
+                <div class="control-box">
+                    <label>Mapping Colors</label>
+                    <div class="color-inputs">
+                        <input type="color" id="color-shadow" value="#1e1b4b">
+                        <input type="color" id="color-high" value="#818cf8">
+                    </div>
+
+                    <label>Theory Presets</label>
+                    <div class="preset-grid">
+                        <div class="preset-btn" style="background: linear-gradient(to right, #1e1b4b, #818cf8)" onclick="setPreset('#1e1b4b', '#818cf8')"></div>
+                        <div class="preset-btn" style="background: linear-gradient(to right, #b91c1c, #fef08a)" onclick="setPreset('#b91c1c', '#fef08a')"></div>
+                        <div class="preset-btn" style="background: linear-gradient(to right, #064e3b, #6ee7b7)" onclick="setPreset('#064e3b', '#6ee7b7')"></div>
+                        <div class="preset-btn" style="background: linear-gradient(to right, #4c1d95, #f472b6)" onclick="setPreset('#4c1d95', '#f472b6')"></div>
+                    </div>
+                </div>
+
+                <div class="control-box">
+                    <button class="download-btn" id="download-link">Export Final Image</button>
+                </div>
+
+                <div style="text-align: center;">
+                    <a href="https://www.buymeacoffee.com/PierreCochart" target="_blank">
+                        <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 50px; width: 217px;">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const workspace = document.getElementById('workspace');
+        const canvas = document.getElementById('output-canvas');
+        const originalImg = document.getElementById('original-preview');
+        const sliderContainer = document.getElementById('slider-container');
+        const sliderLine = document.getElementById('slider-line');
+        const sliderHandle = document.getElementById('slider-handle');
+        const shadowInput = document.getElementById('color-shadow');
+        const highInput = document.getElementById('color-high');
+        const downloadBtn = document.getElementById('download-link');
+
+        let originalData = null;
+
+        dropZone.onclick = () => fileInput.click();
+        fileInput.onchange = (e) => handleFile(e.target.files[0]);
+        shadowInput.oninput = applyDuotone;
+        highInput.oninput = applyDuotone;
+
+        // --- Comparison Slider Logic ---
+        function moveSlider(e) {
+            const rect = sliderContainer.getBoundingClientRect();
+            const x = e.clientX || e.touches?.[0].clientX;
+            let position = ((x - rect.left) / rect.width) * 100;
+            
+            if (position < 0) position = 0;
+            if (position > 100) position = 100;
+
+            sliderLine.style.left = position + '%';
+            sliderHandle.style.left = position + '%';
+            canvas.style.clipPath = `inset(0 0 0 ${position}%)`;
+        }
+
+        sliderContainer.onmousemove = moveSlider;
+        sliderContainer.ontouchmove = (e) => { e.preventDefault(); moveSlider(e); };
+
+        function handleFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    originalImg.src = e.target.result;
+                    dropZone.classList.add('hidden');
+                    workspace.style.display = 'grid';
+                    
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    applyDuotone(img);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setPreset(shadow, high) {
+            shadowInput.value = shadow;
+            highInput.value = high;
+            applyDuotone();
+        }
+
+        function applyDuotone(imgInput) {
+            const img = imgInput instanceof HTMLImageElement ? imgInput : originalImg;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            const shadow = hexToRgb(shadowInput.value);
+            const high = hexToRgb(highInput.value);
+
+            for (let i = 0; i < data.length; i += 4) {
+                // Perceived Luminance
+                const avg = 0.2126 * data[i] + 0.7152 * data[i+1] + 0.0722 * data[i+2];
+                const ratio = avg / 255;
+                
+                data[i] = shadow.r + ratio * (high.r - shadow.r);
+                data[i+1] = shadow.g + ratio * (high.g - shadow.g);
+                data[i+2] = shadow.b + ratio * (high.b - shadow.b);
+            }
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        downloadBtn.onclick = () => {
+            const link = document.createElement('a');
+            link.download = 'duotone-pierre-cochart.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        };
+    </script>
+</body>
+</html>
