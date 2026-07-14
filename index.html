@@ -3,34 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://pierrecochart.github.io/duotone-generator/">
     <title>Duotone Pro: Professional Image Transformer | Pierre Cochart</title>
     <meta name="description" content="Create stunning duotone effects with a real-time side-by-side comparison. Perfect for social media, web design, and high-impact branding.">
-    
+    <meta property="og:title" content="Duotone Pro: Professional Image Transformer">
+    <meta property="og:description" content="Apply a duotone effect to any image with a real-time before/after slider. Free and client-side.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pierrecochart.github.io/duotone-generator/">
+    <meta property="og:image" content="https://placehold.co/1200x630/0F6E8C/FAFAF7?font=roboto&text=Duotone+Pro">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://placehold.co/1200x630/0F6E8C/FAFAF7?font=roboto&text=Duotone+Pro">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --primary: #6366f1;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #0f172a;
-            --secondary: #64748b;
-            --border: #e2e8f0;
+            --primary: #0F6E8C;
+            --primary-dark: #0B5570;
+            --bg: #EFEEE7;
+            --card: #FAFAF7;
+            --text: #191D22;
+            --secondary: #565C64;
+            --border: #DAD7CC;
+
+            /* Sitewide aliases, used by the header/footer/SEO block */
+            --paper: var(--card);
+            --panel: var(--bg);
+            --ink: var(--text);
+            --ink-soft: var(--secondary);
+            --line: var(--border);
+            --blueprint: var(--primary);
+            --blueprint-dark: var(--primary-dark);
+            --amber: #E8A33D;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); padding: 2rem 1rem; }
-        .container { max-width: 1200px; margin: 0 auto; }
+        body { font-family: var(--font-body); background-color: var(--bg); color: var(--text); padding: 0 0 2rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
 
-        header { text-align: center; margin-bottom: 3rem; }
+        header.page-header { text-align: center; margin: 2.5rem 0 3rem; }
         h1 {
-            font-size: 2.5rem; font-weight: 800;
-            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            font-family: var(--font-display);
+            font-size: 2.3rem; font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, #57A9C4 100%);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             margin-bottom: 0.5rem;
         }
+        .subtitle { color: var(--secondary); }
 
         #drop-zone {
             background: var(--card); border: 2px dashed var(--border);
@@ -38,7 +62,8 @@
             transition: 0.3s;
         }
         #drop-zone.hidden { display: none; }
-        #drop-zone:hover { border-color: var(--primary); background: #f1f5f9; }
+        #drop-zone:hover { border-color: var(--primary); background: var(--bg); }
+        #drop-zone p { font-family: var(--font-display); }
 
         #workspace { display: none; grid-template-columns: 1fr 350px; gap: 2.5rem; animation: fadeIn 0.5s ease; }
 
@@ -49,7 +74,6 @@
             height: fit-content;
             border-radius: 1rem;
             overflow: hidden;
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
             background: #000;
             cursor: ew-resize;
         }
@@ -69,8 +93,7 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            /* This is the magic for the split preview */
-            clip-path: inset(0 0 0 50%); 
+            clip-path: inset(0 0 0 50%);
         }
 
         .slider-line {
@@ -100,7 +123,8 @@
             box-shadow: 0 4px 6px rgba(0,0,0,0.2);
             z-index: 11;
             font-size: 12px;
-            font-weight: 800;
+            font-family: var(--font-display);
+            font-weight: 700;
             color: var(--primary);
         }
 
@@ -108,183 +132,533 @@
         .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
         .control-box {
             background: var(--card); padding: 1.25rem; border-radius: 1rem;
-            border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
         }
 
-        label { display: block; font-weight: 600; margin-bottom: 0.8rem; font-size: 0.85rem; color: var(--secondary); }
+        label { display: block; font-family: var(--font-mono); font-weight: 500; margin-bottom: 0.8rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--secondary); }
         .color-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
         input[type="color"] { width: 100%; height: 45px; border: none; border-radius: 0.5rem; cursor: pointer; background: none; }
 
+        /* Theory Presets — curated duotone colour pairings; deliberately
+           left as their original colours, since these ARE the tool's
+           functional content, not decorative chrome. */
         .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
         .preset-btn { height: 35px; border-radius: 0.4rem; border: 2px solid white; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .preset-btn:hover { transform: scale(1.1); }
 
         .download-btn {
             width: 100%; padding: 1rem; background: var(--primary); color: white;
-            border: none; border-radius: 0.75rem; font-weight: 700; cursor: pointer; transition: 0.3s;
+            border: none; border-radius: 0.75rem; font-family: var(--font-body); font-weight: 700; cursor: pointer; transition: 0.3s;
         }
-        .download-btn:hover { background: #4f46e5; transform: translateY(-2px); }
+        .download-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
 
-        .footer-cta { margin-top: 5rem; text-align: center; border-top: 1px solid var(--border); padding-top: 3rem; }
+        /* Buy Me a Coffee card (standardised component) */
+        .bmc-card { text-align: center; }
+        .bmc-card__icon { font-size: 1.4rem; margin-bottom: 6px; }
+        .bmc-card__heading { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; color: var(--ink); margin: 0 0 6px; }
+        .bmc-card__text { font-size: 12px; color: var(--ink-soft); margin-bottom: 14px; line-height: 1.5; }
+        .bmc-card__button { display: inline-flex; align-items: center; gap: 8px; background: var(--blueprint); color: #fff; text-decoration: none; font-family: var(--font-body); font-weight: 600; font-size: 0.85rem; padding: 10px 18px; border-radius: 6px; transition: background .15s ease; }
+        .bmc-card__button:hover { background: var(--blueprint-dark); }
+        .bmc-card__button svg { width: 16px; height: 16px; flex-shrink: 0; }
+
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Site header --- */
+        .site-header { background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 100; font-family: var(--font-body); }
+        .site-header__ruler { height: 4px; background-image: repeating-linear-gradient(90deg, var(--blueprint) 0 1px, transparent 1px 12px); opacity: 0.5; }
+        .site-header__inner { max-width: 1140px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .site-header__brand { text-decoration: none; color: var(--ink); line-height: 1.1; }
+        .site-header__eyebrow { display: block; font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.14em; color: var(--blueprint); text-transform: uppercase; margin-bottom: 2px; }
+        .site-header__wordmark { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--ink); }
+        .nav-toggle { display: none; flex-direction: column; gap: 4px; background: none; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; padding: 8px 10px; }
+        .nav-toggle span { width: 18px; height: 2px; background: var(--ink); display: block; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .site-nav__list { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+        .site-nav__item { position: relative; }
+        .site-nav__link { background: none; border: none; font: inherit; font-family: var(--font-body); font-weight: 500; font-size: 0.92rem; cursor: pointer; padding: 9px 12px; color: var(--ink); text-decoration: none; display: inline-block; border-radius: 4px; }
+        .site-nav__link:hover, .site-nav__link:focus { color: var(--blueprint); background: var(--panel); }
+        .dropdown { list-style: none; margin: 0; padding: 6px; position: absolute; top: 100%; left: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 10px 28px rgba(25,29,34,0.10); min-width: 250px; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s ease, transform .15s ease, visibility .15s; }
+        .has-dropdown:hover .dropdown, .has-dropdown:focus-within .dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown li a { display: block; padding: 8px 10px; color: var(--ink); text-decoration: none; border-radius: 4px; font-size: 0.88rem; border-left: 2px solid transparent; }
+        .dropdown li a:hover, .dropdown li a:focus { background: var(--panel); border-left-color: var(--blueprint); color: var(--blueprint-dark); }
+        @media (max-width: 860px) {
+          .nav-toggle { display: flex; }
+          .site-nav { display: none; width: 100%; order: 3; }
+          .site-nav.is-open { display: block; }
+          .site-nav__list { flex-direction: column; gap: 0; }
+          .site-nav__item { width: 100%; }
+          .dropdown { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: none; display: none; padding-left: 10px; }
+          .has-dropdown.is-open .dropdown { display: block; }
+          .site-header__inner { flex-wrap: wrap; }
+        }
+
+        /* --- SEO content block --- */
+        .tool-content { max-width: 780px; margin: 64px auto 0; padding: 0 1rem; font-family: var(--font-body); color: var(--ink); line-height: 1.65; }
+        .tool-content h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 40px 0 14px; color: var(--ink); }
+        .tool-content p { font-size: 0.98rem; color: var(--ink-soft); margin: 0 0 14px; }
+        .faq-item { position: relative; border: 1px solid var(--line); border-radius: 6px; padding: 4px 16px; margin-bottom: 10px; background: var(--paper); }
+        .faq-item::before, .faq-item::after { content: ""; position: absolute; width: 10px; height: 10px; border-color: var(--blueprint); border-style: solid; opacity: 0.6; }
+        .faq-item::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .faq-item::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+        .faq-item summary { cursor: pointer; font-weight: 600; padding: 14px 0; font-size: 0.96rem; list-style: none; }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after { content: "+"; float: right; font-family: var(--font-mono); color: var(--blueprint); }
+        .faq-item[open] summary::after { content: "–"; }
+        .faq-item p { padding-bottom: 14px; margin: 0; }
+        .related-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+        .related-tools__card { position: relative; display: block; border: 1px solid var(--line); border-radius: 6px; padding: 18px; text-decoration: none; background: var(--paper); transition: border-color .15s ease; }
+        .related-tools__card:hover { border-color: var(--blueprint); }
+        .related-tools__card::before, .related-tools__card::after { content: ""; position: absolute; width: 10px; height: 10px; border-color: var(--blueprint); border-style: solid; opacity: 0.6; }
+        .related-tools__card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .related-tools__card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+        .related-tools__eyebrow { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blueprint); margin: 0 0 6px; }
+        .related-tools__name { font-family: var(--font-display); font-weight: 600; font-size: 0.98rem; color: var(--ink); margin: 0 0 4px; }
+        .related-tools__desc { font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+        @media (max-width: 720px) { .related-tools { grid-template-columns: 1fr; } }
+
+        /* --- Site footer --- */
+        .site-footer { background: var(--panel); border-top: 1px solid var(--line); margin-top: 60px; font-family: var(--font-body); }
+        .site-footer__cta { border-bottom: 1px solid var(--line); }
+        .site-footer__cta-inner { max-width: 1140px; margin: 0 auto; padding: 36px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+        .site-footer__cta-text { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blueprint); margin: 0 0 4px; }
+        .site-footer__cta-heading { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; color: var(--ink); margin: 0; }
+        .site-footer__cta-link { font-family: var(--font-body); font-weight: 600; font-size: 0.9rem; color: #fff; background: var(--blueprint); text-decoration: none; padding: 12px 20px; border-radius: 6px; white-space: nowrap; transition: background .15s ease; }
+        .site-footer__cta-link:hover { background: var(--blueprint-dark); }
+        .site-footer__inner { max-width: 1140px; margin: 0 auto; padding: 40px 20px 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+        .site-footer__col h3 { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+        .site-footer__col ul { list-style: none; margin: 0; padding: 0; }
+        .site-footer__col li { margin-bottom: 8px; }
+        .site-footer__col a { color: var(--ink); text-decoration: none; font-size: 0.9rem; }
+        .site-footer__col a:hover { color: var(--blueprint); text-decoration: underline; }
+        .site-footer__bottom { max-width: 1140px; margin: 0 auto; padding: 18px 20px 30px; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .site-footer__bottom a { color: var(--ink-soft); }
+        .site-footer__bottom a:hover { color: var(--blueprint); }
+        @media (max-width: 860px) { .site-footer__inner { grid-template-columns: repeat(2, 1fr); } }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <header>
-            <h1>Duotone Pro</h1>
-            <p class="subtitle">Compare original vs. duotone in real-time.</p>
-        </header>
+<header class="site-header">
+  <div class="site-header__ruler"></div>
+  <div class="site-header__inner">
+    <a class="site-header__brand" href="https://pierrecochart.github.io/">
+      <span class="site-header__eyebrow">Free Web Toolkit</span>
+      <span class="site-header__wordmark">Pierre Cochart</span>
+    </a>
 
-        <div id="drop-zone">
-            <p style="font-size: 1.2rem; font-weight: 600;">Upload an image</p>
-            <input type="file" id="file-input" hidden accept="image/*">
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav">
+      <span></span><span></span><span></span>
+      <span class="sr-only">Menu</span>
+    </button>
+
+    <nav class="site-nav" id="siteNav">
+      <ul class="site-nav__list">
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">Image &amp; Media</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/image-cropper/">Bulk Image Cropper</a></li>
+            <li><a href="https://pierrecochart.github.io/image-background-remover/">Image Background Remover</a></li>
+            <li><a href="https://pierrecochart.github.io/color-palette-generator/">Color Palette Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/duotone-generator/">Duotone Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/image-dithering-tool/">Image Dithering Tool</a></li>
+            <li><a href="https://pierrecochart.github.io/advanced-image-cropping-tool/">Advanced Image Cropper</a></li>
+            <li><a href="https://pierrecochart.github.io/image-to-webp-converter/">Image to WebP Converter</a></li>
+            <li><a href="https://pierrecochart.github.io/quickfav-favicon-maker/">QuickFav Favicon Maker</a></li>
+            <li><a href="https://pierrecochart.github.io/svg-cleaner/">SVG Cleaner</a></li>
+            <li><a href="https://pierrecochart.github.io/code-screenshot-image-creator/">Code Screenshot Generator</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">SEO &amp; Content</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/canonical-generating-tool/">Canonical Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/useful-links-builder/">Useful Links Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/hreflang-generator-tool/">Hreflang Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/website-migration-bulk-redirect-tool/">Bulk Redirect Mapper</a></li>
+            <li><a href="https://pierrecochart.github.io/google-dork-search-operator-tool/">Google Dork Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/keyword-mixer-tool/">Keyword Mixer</a></li>
+            <li><a href="https://pierrecochart.github.io/SERP-Snippet-Viewer-Optimiser/">SERP Simulator</a></li>
+            <li><a href="https://pierrecochart.github.io/seo-bulk-header-audit-tool/">SEO Header Audit</a></li>
+            <li><a href="https://pierrecochart.github.io/faq-generator/">FAQ &amp; Schema Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/internal-link-weaver/">Internal Link Weaver</a></li>
+            <li><a href="https://pierrecochart.github.io/word-character-counter-read-time/">Word &amp; Character Counter</a></li>
+            <li><a href="https://pierrecochart.github.io/ai-blog-summarizer-button-generator/">AI Blog Summarizer</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">PPC &amp; Analytics</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/google-adwords-campaign-architect-tool/">AdWords Architect</a></li>
+            <li><a href="https://pierrecochart.github.io/roas-modeller/">ROAS Modeller</a></li>
+            <li><a href="https://pierrecochart.github.io/statistical-significance-calculator/">Significance Calculator</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">Development</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/document-html-link-remover/">Link Remover Tool</a></li>
+            <li><a href="https://pierrecochart.github.io/word-doc-content-sanitizer/">Word Content Sanitizer</a></li>
+            <li><a href="https://pierrecochart.github.io/github-website-builder/">GitHub Website Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/html-editor/">HTML Editor</a></li>
+            <li><a href="https://pierrecochart.github.io/app-store-event-previewer/">App Store Event Previewer</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item">
+          <a class="site-nav__link" href="https://searchfoundry.co.uk" target="_blank" rel="noopener">SEO/PPC Help ↗</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+    <header class="page-header">
+        <h1>Duotone Pro</h1>
+        <p class="subtitle">Compare original vs. duotone in real-time.</p>
+    </header>
+
+    <div id="drop-zone">
+        <p style="font-size: 1.2rem; font-weight: 600;">Upload an image</p>
+        <input type="file" id="file-input" hidden accept="image/*">
+    </div>
+
+    <div id="workspace">
+        <div class="image-area">
+            <div class="comparison-slider" id="slider-container">
+                <img id="original-preview" src="">
+                <canvas id="output-canvas"></canvas>
+                <div class="slider-line" id="slider-line"></div>
+                <div class="slider-handle" id="slider-handle">VS</div>
+            </div>
+            <p style="text-align: center; font-size: 0.8rem; color: var(--secondary); margin-top: 1rem;">
+                Drag across the image to compare
+            </p>
         </div>
 
-        <div id="workspace">
-            <div class="image-area">
-                <div class="comparison-slider" id="slider-container">
-                    <img id="original-preview" src="">
-                    <canvas id="output-canvas"></canvas>
-                    <div class="slider-line" id="slider-line"></div>
-                    <div class="slider-handle" id="slider-handle">VS</div>
+        <div class="sidebar">
+            <div class="control-box">
+                <label>Mapping Colors</label>
+                <div class="color-inputs">
+                    <input type="color" id="color-shadow" value="#1e1b4b">
+                    <input type="color" id="color-high" value="#818cf8">
                 </div>
-                <p style="text-align: center; font-size: 0.8rem; color: var(--secondary); margin-top: 1rem;">
-                    Drag across the image to compare
-                </p>
+
+                <label>Theory Presets</label>
+                <div class="preset-grid">
+                    <div class="preset-btn" style="background: linear-gradient(to right, #1e1b4b, #818cf8)" onclick="setPreset('#1e1b4b', '#818cf8')"></div>
+                    <div class="preset-btn" style="background: linear-gradient(to right, #b91c1c, #fef08a)" onclick="setPreset('#b91c1c', '#fef08a')"></div>
+                    <div class="preset-btn" style="background: linear-gradient(to right, #064e3b, #6ee7b7)" onclick="setPreset('#064e3b', '#6ee7b7')"></div>
+                    <div class="preset-btn" style="background: linear-gradient(to right, #4c1d95, #f472b6)" onclick="setPreset('#4c1d95', '#f472b6')"></div>
+                </div>
             </div>
 
-            <div class="sidebar">
-                <div class="control-box">
-                    <label>Mapping Colors</label>
-                    <div class="color-inputs">
-                        <input type="color" id="color-shadow" value="#1e1b4b">
-                        <input type="color" id="color-high" value="#818cf8">
-                    </div>
+            <div class="control-box">
+                <button class="download-btn" id="download-link">Export Final Image</button>
+            </div>
 
-                    <label>Theory Presets</label>
-                    <div class="preset-grid">
-                        <div class="preset-btn" style="background: linear-gradient(to right, #1e1b4b, #818cf8)" onclick="setPreset('#1e1b4b', '#818cf8')"></div>
-                        <div class="preset-btn" style="background: linear-gradient(to right, #b91c1c, #fef08a)" onclick="setPreset('#b91c1c', '#fef08a')"></div>
-                        <div class="preset-btn" style="background: linear-gradient(to right, #064e3b, #6ee7b7)" onclick="setPreset('#064e3b', '#6ee7b7')"></div>
-                        <div class="preset-btn" style="background: linear-gradient(to right, #4c1d95, #f472b6)" onclick="setPreset('#4c1d95', '#f472b6')"></div>
-                    </div>
-                </div>
-
-                <div class="control-box">
-                    <button class="download-btn" id="download-link">Export Final Image</button>
-                </div>
-
-                <div style="text-align: center;">
-                    <a href="https://www.buymeacoffee.com/PierreCochart" target="_blank">
-                        <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 50px; width: 217px;">
-                    </a>
-                </div>
+            <div class="control-box bmc-card">
+                <div class="bmc-card__icon">☕</div>
+                <p class="bmc-card__heading">This tool is free to use</p>
+                <p class="bmc-card__text">If it saved you some time, consider buying me a coffee to support future updates.</p>
+                <a class="bmc-card__button" href="https://www.buymeacoffee.com/PierreCochart" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 10h14a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 12h1a2 2 0 0 1 2 2 3 3 0 0 1-3 3h-1" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 3c-.5 1-.5 1.8 0 2.5M12 3c-.5 1-.5 1.8 0 2.5M16 3c-.5 1-.5 1.8 0 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    Buy me a coffee
+                </a>
             </div>
         </div>
     </div>
+</div>
 
-    <script>
-        const dropZone = document.getElementById('drop-zone');
-        const fileInput = document.getElementById('file-input');
-        const workspace = document.getElementById('workspace');
-        const canvas = document.getElementById('output-canvas');
-        const originalImg = document.getElementById('original-preview');
-        const sliderContainer = document.getElementById('slider-container');
-        const sliderLine = document.getElementById('slider-line');
-        const sliderHandle = document.getElementById('slider-handle');
-        const shadowInput = document.getElementById('color-shadow');
-        const highInput = document.getElementById('color-high');
-        const downloadBtn = document.getElementById('download-link');
+<!-- ============================================================ -->
+<!-- SEO CONTENT BLOCK -->
+<!-- ============================================================ -->
+<section class="tool-content">
 
-        let originalData = null;
+  <h2>What does Duotone Pro do?</h2>
+  <p>Duotone Pro maps every pixel in your image onto a two-colour gradient based on brightness — dark areas shift toward your shadow colour, light areas toward your highlight colour — producing the bold, high-contrast duotone look popular in editorial photography, album art, and social graphics. Drag across the before/after slider to compare the original and the effect in real time.</p>
+  <p>Pick your own shadow and highlight colours with the colour pickers, or start from one of four curated theory presets and adjust from there. Export the final result as a PNG once you're happy with it.</p>
 
-        dropZone.onclick = () => fileInput.click();
-        fileInput.onchange = (e) => handleFile(e.target.files[0]);
-        shadowInput.oninput = applyDuotone;
-        highInput.oninput = applyDuotone;
+  <h2>Frequently asked questions</h2>
 
-        // --- Comparison Slider Logic ---
-        function moveSlider(e) {
-            const rect = sliderContainer.getBoundingClientRect();
-            const x = e.clientX || e.touches?.[0].clientX;
-            let position = ((x - rect.left) / rect.width) * 100;
-            
-            if (position < 0) position = 0;
-            if (position > 100) position = 100;
+  <div class="faq-item">
+    <details>
+      <summary>Is Duotone Pro free to use?</summary>
+      <p>Yes, completely free with no account or usage limit.</p>
+    </details>
+  </div>
 
-            sliderLine.style.left = position + '%';
-            sliderHandle.style.left = position + '%';
-            canvas.style.clipPath = `inset(0 0 0 ${position}%)`;
-        }
+  <div class="faq-item">
+    <details>
+      <summary>What is a duotone effect?</summary>
+      <p>It's a two-colour treatment where every pixel's brightness is mapped onto a gradient between a shadow colour (for dark areas) and a highlight colour (for light areas), replacing the image's original colours entirely with that two-colour scale.</p>
+    </details>
+  </div>
 
-        sliderContainer.onmousemove = moveSlider;
-        sliderContainer.ontouchmove = (e) => { e.preventDefault(); moveSlider(e); };
+  <div class="faq-item">
+    <details>
+      <summary>Can I use my own colours instead of a preset?</summary>
+      <p>Yes — the two colour pickers under "Mapping Colors" let you set any shadow and highlight colour directly; the presets are just a quick starting point.</p>
+    </details>
+  </div>
 
-        function handleFile(file) {
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = () => {
-                    originalImg.src = e.target.result;
-                    dropZone.classList.add('hidden');
-                    workspace.style.display = 'grid';
-                    
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    applyDuotone(img);
-                };
-                img.src = e.target.result;
+  <div class="faq-item">
+    <details>
+      <summary>Is my image uploaded anywhere?</summary>
+      <p>No. The duotone effect is calculated locally in your browser using the Canvas API — your image never leaves your device.</p>
+    </details>
+  </div>
+
+  <div class="faq-item">
+    <details>
+      <summary>What image format is the export?</summary>
+      <p>Your finished duotone image downloads as a PNG.</p>
+    </details>
+  </div>
+
+  <h2>Related tools</h2>
+  <div class="related-tools">
+    <a class="related-tools__card" href="https://pierrecochart.github.io/color-palette-generator/">
+      <p class="related-tools__eyebrow">Image &amp; Media</p>
+      <p class="related-tools__name">Palette Pro</p>
+      <p class="related-tools__desc">Pull a colour palette from an image to use as your duotone mapping.</p>
+    </a>
+    <a class="related-tools__card" href="https://pierrecochart.github.io/advanced-image-cropping-tool/">
+      <p class="related-tools__eyebrow">Image &amp; Media</p>
+      <p class="related-tools__name">Advanced Image Cropper</p>
+      <p class="related-tools__desc">Crop your image to its final composition before applying a duotone.</p>
+    </a>
+    <a class="related-tools__card" href="https://pierrecochart.github.io/image-to-webp-converter/">
+      <p class="related-tools__eyebrow">Image &amp; Media</p>
+      <p class="related-tools__name">Image to WebP Converter</p>
+      <p class="related-tools__desc">Compress your exported duotone image for faster page loads.</p>
+    </a>
+  </div>
+
+</section>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is Duotone Pro free to use?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, completely free with no account or usage limit." } },
+    { "@type": "Question", "name": "What is a duotone effect?", "acceptedAnswer": { "@type": "Answer", "text": "It's a two-colour treatment where every pixel's brightness is mapped onto a gradient between a shadow colour and a highlight colour, replacing the image's original colours entirely." } },
+    { "@type": "Question", "name": "Can I use my own colours instead of a preset?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — the two colour pickers under Mapping Colors let you set any shadow and highlight colour directly." } },
+    { "@type": "Question", "name": "Is my image uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. The duotone effect is calculated locally in your browser using the Canvas API — your image never leaves your device." } },
+    { "@type": "Question", "name": "What image format is the export?", "acceptedAnswer": { "@type": "Answer", "text": "Your finished duotone image downloads as a PNG." } }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Duotone Pro",
+  "url": "https://pierrecochart.github.io/duotone-generator/",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any (runs in browser)",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+  "creator": { "@type": "Person", "name": "Pierre Cochart", "url": "https://pierrecochart.github.io/" }
+}
+</script>
+
+<!-- ============================================================ -->
+<!-- SITE FOOTER -->
+<!-- ============================================================ -->
+<footer class="site-footer">
+  <div class="site-footer__cta">
+    <div class="site-footer__cta-inner">
+      <div>
+        <p class="site-footer__cta-text">Need more than a free tool?</p>
+        <p class="site-footer__cta-heading">The Search Foundry runs SEO &amp; PPC strategy for growing brands.</p>
+      </div>
+      <a class="site-footer__cta-link" href="https://searchfoundry.co.uk" target="_blank" rel="noopener">Talk to the agency ↗</a>
+    </div>
+  </div>
+
+  <div class="site-footer__inner">
+    <div class="site-footer__col">
+      <h3>Image &amp; Media</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/image-cropper/">Bulk Image Cropper</a></li>
+        <li><a href="https://pierrecochart.github.io/image-background-remover/">Image Background Remover</a></li>
+        <li><a href="https://pierrecochart.github.io/color-palette-generator/">Color Palette Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/duotone-generator/">Duotone Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/image-dithering-tool/">Image Dithering Tool</a></li>
+        <li><a href="https://pierrecochart.github.io/advanced-image-cropping-tool/">Advanced Image Cropper</a></li>
+        <li><a href="https://pierrecochart.github.io/image-to-webp-converter/">Image to WebP Converter</a></li>
+        <li><a href="https://pierrecochart.github.io/quickfav-favicon-maker/">QuickFav Favicon Maker</a></li>
+        <li><a href="https://pierrecochart.github.io/svg-cleaner/">SVG Cleaner</a></li>
+        <li><a href="https://pierrecochart.github.io/code-screenshot-image-creator/">Code Screenshot Generator</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h3>SEO &amp; Content</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/canonical-generating-tool/">Canonical Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/useful-links-builder/">Useful Links Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/hreflang-generator-tool/">Hreflang Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/website-migration-bulk-redirect-tool/">Bulk Redirect Mapper</a></li>
+        <li><a href="https://pierrecochart.github.io/google-dork-search-operator-tool/">Google Dork Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/keyword-mixer-tool/">Keyword Mixer</a></li>
+        <li><a href="https://pierrecochart.github.io/SERP-Snippet-Viewer-Optimiser/">SERP Simulator</a></li>
+        <li><a href="https://pierrecochart.github.io/seo-bulk-header-audit-tool/">SEO Header Audit</a></li>
+        <li><a href="https://pierrecochart.github.io/faq-generator/">FAQ &amp; Schema Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/internal-link-weaver/">Internal Link Weaver</a></li>
+        <li><a href="https://pierrecochart.github.io/word-character-counter-read-time/">Word &amp; Character Counter</a></li>
+        <li><a href="https://pierrecochart.github.io/ai-blog-summarizer-button-generator/">AI Blog Summarizer</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h3>PPC &amp; Analytics</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/google-adwords-campaign-architect-tool/">AdWords Architect</a></li>
+        <li><a href="https://pierrecochart.github.io/roas-modeller/">ROAS Modeller</a></li>
+        <li><a href="https://pierrecochart.github.io/statistical-significance-calculator/">Significance Calculator</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h3>Development</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/document-html-link-remover/">Link Remover Tool</a></li>
+        <li><a href="https://pierrecochart.github.io/word-doc-content-sanitizer/">Word Content Sanitizer</a></li>
+        <li><a href="https://pierrecochart.github.io/github-website-builder/">GitHub Website Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/html-editor/">HTML Editor</a></li>
+        <li><a href="https://pierrecochart.github.io/app-store-event-previewer/">App Store Event Previewer</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="site-footer__bottom">
+    <p>&copy; <span id="footerYear"></span> <a href="https://uk.linkedin.com/in/pierrecochart">Pierre Cochart</a>. Free, open-source, client-side tools.</p>
+    <p>Built &amp; maintained by <a href="https://searchfoundry.co.uk" target="_blank" rel="noopener">The Search Foundry</a></p>
+  </div>
+</footer>
+
+<!-- Floating BMC widget — standard on every page -->
+<script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="PierreCochart" data-description="Support me on Buy me a coffee!" data-message="" data-color="#0F6E8C" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
+
+<script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const workspace = document.getElementById('workspace');
+    const canvas = document.getElementById('output-canvas');
+    const originalImg = document.getElementById('original-preview');
+    const sliderContainer = document.getElementById('slider-container');
+    const sliderLine = document.getElementById('slider-line');
+    const sliderHandle = document.getElementById('slider-handle');
+    const shadowInput = document.getElementById('color-shadow');
+    const highInput = document.getElementById('color-high');
+    const downloadBtn = document.getElementById('download-link');
+
+    let originalData = null;
+
+    dropZone.onclick = () => fileInput.click();
+    fileInput.onchange = (e) => handleFile(e.target.files[0]);
+    shadowInput.oninput = applyDuotone;
+    highInput.oninput = applyDuotone;
+
+    function moveSlider(e) {
+        const rect = sliderContainer.getBoundingClientRect();
+        const x = e.clientX || e.touches?.[0].clientX;
+        let position = ((x - rect.left) / rect.width) * 100;
+
+        if (position < 0) position = 0;
+        if (position > 100) position = 100;
+
+        sliderLine.style.left = position + '%';
+        sliderHandle.style.left = position + '%';
+        canvas.style.clipPath = `inset(0 0 0 ${position}%)`;
+    }
+
+    sliderContainer.onmousemove = moveSlider;
+    sliderContainer.ontouchmove = (e) => { e.preventDefault(); moveSlider(e); };
+
+    function handleFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                originalImg.src = e.target.result;
+                dropZone.classList.add('hidden');
+                workspace.style.display = 'grid';
+
+                canvas.width = img.width;
+                canvas.height = img.height;
+                applyDuotone(img);
             };
-            reader.readAsDataURL(file);
-        }
-
-        function setPreset(shadow, high) {
-            shadowInput.value = shadow;
-            highInput.value = high;
-            applyDuotone();
-        }
-
-        function applyDuotone(imgInput) {
-            const img = imgInput instanceof HTMLImageElement ? imgInput : originalImg;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0);
-            
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const data = imageData.data;
-            
-            const shadow = hexToRgb(shadowInput.value);
-            const high = hexToRgb(highInput.value);
-
-            for (let i = 0; i < data.length; i += 4) {
-                // Perceived Luminance
-                const avg = 0.2126 * data[i] + 0.7152 * data[i+1] + 0.0722 * data[i+2];
-                const ratio = avg / 255;
-                
-                data[i] = shadow.r + ratio * (high.r - shadow.r);
-                data[i+1] = shadow.g + ratio * (high.g - shadow.g);
-                data[i+2] = shadow.b + ratio * (high.b - shadow.b);
-            }
-            ctx.putImageData(imageData, 0, 0);
-        }
-
-        function hexToRgb(hex) {
-            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-            return result ? {
-                r: parseInt(result[1], 16),
-                g: parseInt(result[2], 16),
-                b: parseInt(result[3], 16)
-            } : null;
-        }
-
-        downloadBtn.onclick = () => {
-            const link = document.createElement('a');
-            link.download = 'duotone-pierre-cochart.png';
-            link.href = canvas.toDataURL();
-            link.click();
+            img.src = e.target.result;
         };
-    </script>
+        reader.readAsDataURL(file);
+    }
+
+    function setPreset(shadow, high) {
+        shadowInput.value = shadow;
+        highInput.value = high;
+        applyDuotone();
+    }
+
+    function applyDuotone(imgInput) {
+        const img = imgInput instanceof HTMLImageElement ? imgInput : originalImg;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+
+        const shadow = hexToRgb(shadowInput.value);
+        const high = hexToRgb(highInput.value);
+
+        for (let i = 0; i < data.length; i += 4) {
+            const avg = 0.2126 * data[i] + 0.7152 * data[i+1] + 0.0722 * data[i+2];
+            const ratio = avg / 255;
+
+            data[i] = shadow.r + ratio * (high.r - shadow.r);
+            data[i+1] = shadow.g + ratio * (high.g - shadow.g);
+            data[i+2] = shadow.b + ratio * (high.b - shadow.b);
+        }
+        ctx.putImageData(imageData, 0, 0);
+    }
+
+    function hexToRgb(hex) {
+        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+        } : null;
+    }
+
+    downloadBtn.onclick = () => {
+        const link = document.createElement('a');
+        link.download = 'duotone-pierre-cochart.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var footerYearEl = document.getElementById('footerYear');
+        if (footerYearEl) footerYearEl.textContent = new Date().getFullYear();
+
+        var toggle = document.getElementById('navToggle');
+        var nav = document.getElementById('siteNav');
+        if (toggle && nav) {
+            toggle.addEventListener('click', function () {
+                var isOpen = nav.classList.toggle('is-open');
+                toggle.setAttribute('aria-expanded', isOpen);
+            });
+        }
+        document.querySelectorAll('.has-dropdown > .site-nav__link').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (window.innerWidth > 860) return;
+                var parent = btn.closest('.has-dropdown');
+                var isOpen = parent.classList.toggle('is-open');
+                btn.setAttribute('aria-expanded', isOpen);
+            });
+        });
+    });
+</script>
 </body>
 </html>
